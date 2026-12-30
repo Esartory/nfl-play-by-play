@@ -1,0 +1,27 @@
+name: nfl_pbp
+version: "1.0.0"
+config-version: 2
+profile: nfl
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+target-path: "target"
+clean-targets: ["target", "logs"]
+
+vars:
+  # A play counts as "neutral" when the game is still competitive, so blowouts
+  # and end-of-half clock management don't distort efficiency numbers.
+  neutral_wp_low: 0.10
+  neutral_wp_high: 0.90
+  # Minimum attempts per decision before a 4th-down benchmark cell is trusted.
+  min_fourth_down_sample: 20
+
+models:
+  nfl_pbp:
+    staging:
+      +schema: staging
+      +materialized: view
+    marts:
+      +schema: marts
+      +materialized: table

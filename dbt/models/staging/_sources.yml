@@ -1,0 +1,16 @@
+version: 2
+
+sources:
+  - name: raw
+    description: nflverse data loaded by ingest/load_nflverse.py (one season replaced per load).
+    schema: raw
+    tables:
+      - name: pbp
+        description: Play-by-play, one row per play, including nflfastR's EPA and win probability models.
+        loaded_at_field: _loaded_at
+        freshness:
+          warn_after: {count: 8, period: day}
+      - name: schedules
+        description: One row per game with scores, betting lines and venue details.
+      - name: teams
+        description: Current 32 franchises with names, divisions and colors.

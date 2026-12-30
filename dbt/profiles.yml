@@ -1,0 +1,9 @@
+nfl:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      # run_pipeline.py sets NFL_DUCKDB_PATH to an absolute path; the default assumes
+      # dbt is run from the repo root.
+      path: "{{ env_var('NFL_DUCKDB_PATH', 'data/nfl.duckdb') }}"
+      threads: 4

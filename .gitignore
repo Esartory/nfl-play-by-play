@@ -1,0 +1,17 @@
+# Local warehouse (rebuilt by run_pipeline.py). app/data/ IS committed: the app reads it.
+/data/
+
+# dbt artifacts
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+dbt/.user.yml
+logs/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Streamlit
+.streamlit/secrets.toml

@@ -1,0 +1,31 @@
+# Weekly refresh during the NFL season: rebuild the warehouse, run dbt tests,
+# and commit the updated Parquet marts so the deployed dashboard picks them up.
+name: Weekly data refresh
+
+on:
+  schedule:
+    - cron: "0 14 * 9-12,1-2 2"   # Tuesdays 14:00 UTC, September-February
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      # CI has no persisted warehouse, so it does a full backfill each run (a few minutes).
+      - run: python run_pipeline.py
+      - name: Commit refreshed marts
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add app/data/*.parquet
+          git diff --cached --quiet || git commit -m "Weekly data refresh"
+          git push

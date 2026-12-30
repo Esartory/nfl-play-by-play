@@ -1,0 +1,78 @@
+version: 2
+
+models:
+  - name: dim_teams
+    description: The 32 current franchises.
+    columns:
+      - name: team_abbr
+        data_tests: [unique, not_null]
+
+  - name: fct_plays
+    description: >
+      Scrimmage plays (passes and runs) with an EPA value. Incremental: a refresh
+      rebuilds only the latest season. is_neutral_situation flags plays with win
+      probability between 10% and 90%, outside the last two minutes of each half.
+    columns:
+      - name: play_key
+        data_tests: [unique, not_null]
+      - name: epa
+        description: Expected points added, from nflfastR's EP model.
+        data_tests: [not_null]
+      - name: offense_team
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_teams')
+                field: team_abbr
+
+  - name: fct_team_games
+    description: One row per team per completed game, with offensive and defensive EPA and the result.
+    columns:
+      - name: team_game_key
+        data_tests: [unique, not_null]
+      - name: result
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [W, L, T]
+
+  - name: mart_team_season
+    description: Regular-season team summary with record, EPA per play (all and neutral) and league ranks.
+    columns:
+      - name: team_season_key
+        data_tests: [unique, not_null]
+      - name: wins
+        data_tests: [not_null]
+
+  - name: fct_fourth_downs
+    description: Every 4th-down go, punt or field-goal decision, bucketed by distance and field zone.
+    columns:
+      - name: play_key
+        data_tests: [unique, not_null]
+      - name: decision
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [go, punt, field_goal]
+
+  - name: mart_fourth_down_benchmarks
+    description: >
+      League benchmark per distance x field-zone cell: what teams chose and the average EPA of each
+      choice in neutral situations. recommended_decision is the choice with the most EPA among those
+      with enough attempts. This is descriptive, not causal: teams go for it more when the situation
+      already favors them, so the go EPA is somewhat flattering.
+    columns:
+      - name: cell_key
+        data_tests: [unique, not_null]
+      - name: recommended_decision
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [go, punt, field_goal]
+
+  - name: mart_team_fourth_down
+    description: Team 4th-down aggressiveness and expected EPA lost versus the league benchmark.
+    columns:
+      - name: team_season_key
+        data_tests: [unique, not_null]

@@ -1,0 +1,33 @@
+version: 2
+
+models:
+  - name: stg_plays
+    description: One row per play from nflverse play-by-play, renamed and typed; game markers removed.
+    columns:
+      - name: play_key
+        description: game_id + play_id.
+        data_tests: [unique, not_null]
+      - name: season
+        data_tests: [not_null]
+      - name: play_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [pass, run, no_play, kickoff, punt, extra_point, field_goal, qb_kneel, qb_spike]
+
+  - name: stg_games
+    description: One row per scheduled game; relocated teams mapped to current abbreviations.
+    columns:
+      - name: game_id
+        data_tests: [unique, not_null]
+      - name: home_team
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_teams')
+                field: team_abbr
+
+  - name: stg_teams
+    columns:
+      - name: team_abbr
+        data_tests: [unique, not_null]
